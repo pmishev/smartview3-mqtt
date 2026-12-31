@@ -149,6 +149,10 @@ def value_decoder(data: bytes):
 
         parameters[attribute] = {"type": encoding, "value": value}
 
+    if marker > len(data):
+        # the last value was cut short, so the block is damaged
+        return None
+
     return {
         "meter": meter_id,
         "cluster": cluster,
