@@ -70,6 +70,15 @@ class ReadingsTest(unittest.TestCase):
         result = self.readings.process(meter_block(0xF0F1F2))
         self.assertEqual(values(result), {"electricity_meter": 15790.578})
 
+    def test_other_data_types_keep_the_readings(self):
+        power = (0x0400, 0x2A, 3, 450)
+        for other in ((0x0301, 0x21, 2, 1000), (0x0301, 0x99, 2, 1000)):
+            result = self.readings.process(block(ELECTRICITY_ID, METERING, power, other))
+            self.assertEqual(values(result), {"electricity_power": 450})
+        # a known type is read past, an unknown one ends the block
+        result = self.readings.process(block(ELECTRICITY_ID, METERING, (0x0301, 0x21, 2, 1000), power))
+        self.assertEqual(values(result), {"electricity_power": 450})
+
     def test_cost(self):
         result = self.readings.process(block(GAS_ID, PREPAYMENT, (0x051C, 0x25, 6, 123456)))
         self.assertEqual(values(result), {"gas_cost_today": 1.23456})
