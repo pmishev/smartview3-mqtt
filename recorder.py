@@ -1,18 +1,17 @@
 import logging
 import logging.handlers
 
-logger = None
+# Kept apart from the program's own log
+logger = logging.getLogger("packets")
+logger.propagate = False
 
 
 def setup_output(directory=".") -> None:
-    global logger
-
     handler = logging.handlers.TimedRotatingFileHandler(directory+"/log.txt", when="midnight")
-    formatter = logging.Formatter('%(asctime)s %(message)s')
-    handler.setFormatter(formatter)
-    logger = logging.getLogger()
+    handler.setFormatter(logging.Formatter('%(asctime)s %(message)s'))
     logger.addHandler(handler)
+    logger.setLevel(logging.INFO)
 
 
-def save_data_block(data_buffer: bytearray) -> None:
-    logger.error(data_buffer.hex(" "))
+def save_data_block(data_buffer: bytes) -> None:
+    logger.info(data_buffer.hex(" "))

@@ -1,12 +1,12 @@
-FROM python:3.12-alpine
+FROM python:3.13-alpine
 
-ADD requirements.txt /
+WORKDIR /app
 
-RUN pip install -r /requirements.txt
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
 
-ADD prometheus_exporter.py /
-ADD prometheus_metrics.py /
-ADD decoder.py /
-ADD recorder.py /
+COPY main.py publisher.py readings.py sensors.py decoder.py recorder.py ./
 
-CMD ["python", "/prometheus_exporter.py"]
+ENV PYTHONUNBUFFERED=1
+
+CMD ["python", "main.py"]
